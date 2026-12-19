@@ -1,0 +1,28 @@
+.diary_locaiton_main {
+  margin-top: 5px;
+}
+
+.diary_locaiton_container_location {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.diary_locaiton_container {
+  display: flex;
+  gap: 10px;
+}
+
+.diary_locaiton_container_btn {
+  padding-inline: 10px;
+
+  width: 100px;
+}
+
+.globe-picker-container {
+  position: relative;
+}
+
+.globe-picker-map-container {
+  margin-top: 10px;
+}

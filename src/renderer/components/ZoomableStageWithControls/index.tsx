@@ -97,29 +97,27 @@ function ZoomableStageWithControls() {
   }, []);
 
   useEffect(() => {
-    if (!stageRef) return;
-    const stage = stageRef.current;
-    if (!stage) return;
+    const stage = stageRef?.current;
+    if (!stage || !scale) return;
 
-    if (scale) stage.scale({ x: scale, y: scale });
+    // уже применено (например, колесом), ничего не делаем
+    if (Math.abs(stage.scaleX() - scale) < 1e-6) return;
+
+    stage.scale({ x: scale, y: scale });
   }, [scale]);
 
-  const setZoom = async (newScale: number) => {
-    await appSignals.setZoom(newScale);
-  };
+  const saveTimeout = useRef<number | undefined>(undefined);
 
-  const handleWheel = async (e: KonvaEventObject<WheelEvent>) => {
+  const handleWheel = (e: KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();
 
-    if (!stageRef) return;
-
-    const stage = stageRef.current;
+    const stage = stageRef?.current;
     if (!stage) return;
 
-    const oldScale = stage.scaleX();
     const pointer = stage.getPointerPosition();
     if (!pointer) return;
 
+    const oldScale = stage.scaleX();
     const mousePointTo = {
       x: (pointer.x - stage.x()) / oldScale,
       y: (pointer.y - stage.y()) / oldScale,
@@ -128,40 +126,35 @@ function ZoomableStageWithControls() {
     let newScale = e.evt.deltaY > 0 ? oldScale / scaleBy : oldScale * scaleBy;
     newScale = Math.max(minScale, Math.min(maxScale, newScale));
 
-    stage.scale({ x: newScale, y: newScale });
-
     const newPos = {
       x: pointer.x - mousePointTo.x * newScale,
       y: pointer.y - mousePointTo.y * newScale,
     };
 
+    stage.scale({ x: newScale, y: newScale });
     stage.position(newPos);
 
-    // ← Вот это важно — пересчитываем экранные координаты меню
+    // позиция меню: это единственный setState на тик
     if (actionMenu && selected?.id) {
-      // Предполагаем, что actionMenu привязано к фигуре
-      // Нужно знать, к какой именно фигуре оно открыто
-
-      const figure = stage.findOne(`#${selected.id}`); // или другой способ найти группу
-
-      if (figure) {
-        const rect = figure.getClientRect();
-        const container = stage.container();
-        const containerRect = container.getBoundingClientRect();
-
-        const newScreenX = containerRect.left + rect.x + rect.width / 2;
-        const newScreenY = containerRect.top + rect.y;
-
-        setActionMenu({ x: newScreenX, y: newScreenY });
+      const node = stage.findOne(`#${selected.id}`);
+      if (node) {
+        const rect = node.getClientRect();
+        const cr = stage.container().getBoundingClientRect();
+        setActionMenu({
+          x: cr.left + rect.x + rect.width / 2,
+          y: cr.top + rect.y,
+        });
       }
     }
 
-    setScale(newScale);
-    setZoom(newScale);
-    setPosition(newPos);
-    stage.batchDraw();
-
-    await appSignals.saveCanvasPosition(newPos);
+    // всё остальное: один раз, после остановки колеса
+    window.clearTimeout(saveTimeout.current);
+    saveTimeout.current = window.setTimeout(() => {
+      setScale(newScale);
+      setPosition(newPos);
+      appSignals.setZoom(newScale);
+      appSignals.saveCanvasPosition(newPos);
+    }, 150);
   };
 
   const handleStageClick = (
@@ -229,18 +222,11 @@ function ZoomableStageWithControls() {
   const [connections, setConnections] = useState<connectionType[]>([]);
 
   const [tempLine, setTempLine] = useState<number[] | null>(null); // [x1, y1, x2, y2] for temp line
-  // const [renderKey, setRenderKey] = useState(0);
 
-  // const throttledSetRenderKey = useRef(
-  //   throttle(() => setRenderKey((prev) => prev + 1), 16),
-  // ).current;
-
-  // Map to store absolute positions of all anchors (update on drag end or render)
   const anchorPositions = useRef<Map<string, { x: number; y: number }>>(
     new Map(),
   );
 
-  // Function to update anchor positions (call on mount or after drag)
   const updateAnchorPosition = (
     blockId: string,
     side: string,

@@ -12,19 +12,19 @@ export const ModalsManager = () => {
   return modalState.map((state) => {
     if (state.type === MODALS_STATES.ADD_PERSON) {
       return (
-        <UniversalModal>
+        <UniversalModal key={state.type}>
           <AddPersonModal {...(state.props as AddPersonModalType)} />
         </UniversalModal>
       );
     } else if (state.type === MODALS_STATES.ADD_BLOCK) {
       return (
-        <UniversalModal>
+        <UniversalModal key={state.type}>
           <AddPersonModal {...(state.props as AddPersonModalType)} />
         </UniversalModal>
       );
     } else if (state.type === MODALS_STATES.OPEN_DIARY) {
       return (
-        <UniversalModal>
+        <UniversalModal key={state.type}>
           <DiaryContextProvider>
             <OpenDiaryModal {...(state.props as OpenDiaryModalProps)} />
           </DiaryContextProvider>
@@ -32,7 +32,7 @@ export const ModalsManager = () => {
       );
     } else if (state.type === MODALS_STATES.IMAGE_VIEWER) {
       return (
-        <UniversalModal>
+        <UniversalModal key={state.type}>
           <ImageViewer {...(state.props as ImageViewerProps)} />
         </UniversalModal>
       );

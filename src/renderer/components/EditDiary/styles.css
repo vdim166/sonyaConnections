@@ -15,14 +15,28 @@
   margin-top: 5px;
 }
 
-.diary-container {
-  width: 100%;
-  height: 100%;
-}
-
 .diary-container .book {
   transform: translateX(110%);
   margin-top: 15px;
 
   margin-bottom: 30px;
+}
+
+.diary-container {
+  width: 100%;
+  height: calc(100vh - 58px);
+
+  overflow-y: auto;
+}
+
+.diary-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.diary-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.diary-container::-webkit-scrollbar-thumb {
+  background: #6769e6;
 }

@@ -24,6 +24,8 @@ export type figureType = {
   date?: string;
 
   cover?: string | null;
+
+  location?: { lng: string; lat: string };
 } & figureTypeDTO;
 
 type dataType = {
@@ -73,6 +75,7 @@ class DatabaseManager {
       console.log('error', error);
     }
   }
+
   addPerson(options: figureTypeDTO) {
     try {
       const data = this.readData();
@@ -362,6 +365,37 @@ class DatabaseManager {
       if (index === -1) return;
 
       data.figures[index].date = date;
+
+      fs.writeFileSync(this.dataPath, JSON.stringify(data), 'utf-8');
+    } catch (error) {
+      console.log('error', error);
+    }
+  }
+
+  getFigureLocation(id: string) {
+    try {
+      const data = this.readData();
+      const index = data.figures.findIndex((item) => item.id === id);
+
+      if (index === -1) return;
+
+      return data.figures[index].location;
+    } catch (error) {
+      console.log('error', error);
+    }
+  }
+
+  saveFigureLocation(id: string, lngInput: string, latInput: string) {
+    try {
+      const data = this.readData();
+      const index = data.figures.findIndex((item) => item.id === id);
+
+      if (index === -1) return;
+
+      data.figures[index].location = {
+        lng: lngInput,
+        lat: latInput,
+      };
 
       fs.writeFileSync(this.dataPath, JSON.stringify(data), 'utf-8');
     } catch (error) {

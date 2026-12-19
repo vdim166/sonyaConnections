@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import "./styles.css";
+import { useEffect, useState, type ReactNode } from 'react';
+import './styles.css';
 
 type CoverProps = {
   frontContent?: ReactNode;
@@ -20,7 +20,7 @@ export const Cover = ({
   scrollTo,
 }: CoverProps) => {
   const [isAddListener, setIsAddListener] = useState<{
-    type: "FRONT" | "BACK";
+    type: 'FRONT' | 'BACK';
   } | null>(null);
 
   const [degrees, setDegrees] = useState<number>(0);
@@ -34,7 +34,7 @@ export const Cover = ({
       const mul = 0.7;
       let result: number;
 
-      if (isAddListener?.type === "FRONT") {
+      if (isAddListener?.type === 'FRONT') {
         result = x * mul - e.clientX * mul;
       } else {
         result = 180 - (e.clientX * mul - x * mul);
@@ -47,11 +47,11 @@ export const Cover = ({
       result = result > 180 ? 180 : result;
       setDegrees(-result);
 
-      document.body.style.cursor = "grab";
+      document.body.style.cursor = 'grab';
     };
 
     const handleMouseUp = () => {
-      if (isAddListener?.type === "FRONT") {
+      if (isAddListener?.type === 'FRONT') {
         if (degrees < -180 / 2) {
           setDegrees(-180);
 
@@ -63,7 +63,7 @@ export const Cover = ({
         }
       }
 
-      if (isAddListener?.type === "BACK") {
+      if (isAddListener?.type === 'BACK') {
         if (degrees > -180 / 2) {
           setDegrees(0);
 
@@ -77,24 +77,22 @@ export const Cover = ({
 
       setIsAddListener(null);
       setTempIndexBack(false);
-      document.body.style.cursor = "auto";
+      document.body.style.cursor = 'auto';
     };
 
     if (isAddListener !== null) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
     }
 
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
     };
   }, [isAddListener, x, degrees]);
 
   useEffect(() => {
     if (scrollTo !== false) {
-      console.log("scrollTo", scrollTo);
-
       setDegrees(-180);
 
       return;
@@ -119,7 +117,7 @@ export const Cover = ({
         }
         onMouseDown={(e) => {
           setX(e.clientX);
-          setIsAddListener({ type: "FRONT" });
+          setIsAddListener({ type: 'FRONT' });
         }}
       >
         <div className="front-content">{frontContent}</div>
@@ -140,7 +138,7 @@ export const Cover = ({
         }
         onMouseDown={(e) => {
           setX(e.clientX);
-          setIsAddListener({ type: "BACK" });
+          setIsAddListener({ type: 'BACK' });
 
           setTempIndexBack(true);
         }}

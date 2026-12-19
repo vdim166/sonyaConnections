@@ -131,6 +131,19 @@ const electronHandler = {
     getFigureDate(id: string) {
       return ipcRenderer.invoke(APP_SIGNALS.GET_FIGURE_DATE, id);
     },
+
+    getLocation(id: string) {
+      return ipcRenderer.invoke(APP_SIGNALS.GET_FIGURE_LOCATION, id);
+    },
+
+    saveLocation(id: string, lngInput: string, latInput: string) {
+      return ipcRenderer.invoke(
+        APP_SIGNALS.SAVE_FIGURE_LOCATION,
+        id,
+        lngInput,
+        latInput,
+      );
+    },
   },
 };
 

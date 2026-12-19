@@ -226,6 +226,17 @@ ipcMain.handle(APP_SIGNALS.SAVE_FIGURE_DATE, (_event, id, date) => {
   return databaseManager.saveFigureDate(id, date);
 });
 
+ipcMain.handle(APP_SIGNALS.GET_FIGURE_LOCATION, (_event, id) => {
+  return databaseManager.getFigureLocation(id);
+});
+
+ipcMain.handle(
+  APP_SIGNALS.SAVE_FIGURE_LOCATION,
+  (_event, id, lngInput: string, latInput: string) => {
+    return databaseManager.saveFigureLocation(id, lngInput, latInput);
+  },
+);
+
 app.on('window-all-closed', () => {
   // Respect the OSX convention of having the application in memory even
   // after all windows have been closed

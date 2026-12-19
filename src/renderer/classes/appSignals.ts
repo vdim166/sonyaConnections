@@ -98,6 +98,20 @@ class AppSignals {
   saveFigureDate = async (id: string, date: string) => {
     return await window.electron.ipcRenderer.saveFigureDate(id, date);
   };
+
+  getLocation: (id: string) => Promise<figureType['location']> = async (
+    id: string,
+  ) => {
+    return await window.electron.ipcRenderer.getLocation(id);
+  };
+
+  saveLocation = async (id: string, lngInput: string, latInput: string) => {
+    return await window.electron.ipcRenderer.saveLocation(
+      id,
+      lngInput,
+      latInput,
+    );
+  };
 }
 
 export const appSignals = new AppSignals();
